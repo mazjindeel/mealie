@@ -1,10 +1,20 @@
 <template>
   <div>
     <div class="mb-4">
-      <h2 class="mb-4 text-h5 font-weight-medium opacity-80">
-        {{ $t("recipe.ingredients") }}
-      </h2>
-      <BannerWarning v-if="!hasFoodOrUnit">
+      <div class="d-flex align-center justify-space-between mb-4">
+        <h2 class="text-h5 font-weight-medium opacity-80">
+          {{ $t("recipe.ingredients") }}
+        </h2>
+        <v-switch
+          v-if="isSimplifiedEditor"
+          v-model="showParsedFieldsModel"
+          :label="$t('recipe.show-parsed-fields')"
+          density="compact"
+          hide-details
+          class="ma-0"
+        />
+      </div>
+      <BannerWarning v-if="!hasFoodOrUnit && !isSimplifiedEditor">
         {{ $t("recipe.ingredients-not-parsed-description", { parse: $t('recipe.parse') }) }}
       </BannerWarning>
     </div>
@@ -31,6 +41,7 @@
           :key="ingredient.referenceId"
           v-model="recipe.recipeIngredient[index]"
           :is-recipe="ingredientIsRecipe(ingredient)"
+          :show-parsed-fields="isSimplifiedEditor ? showParsedFieldsModel : true"
           enable-drag-handle
           enable-context-menu
           class="list-group-item"
@@ -48,6 +59,7 @@
     />
     <div class="d-flex flex-wrap justify-center justify-sm-end mt-3">
       <v-tooltip
+        v-if="!isSimplifiedEditor || (isSimplifiedEditor && showParsedFieldsModel)"
         location="top"
         color="accent"
       >
@@ -144,6 +156,8 @@ const drag = ref(false);
 const domBulkAddDialog = ref<InstanceType<typeof RecipeDialogBulkAdd> | null>(null);
 const { toggleIsParsing } = usePageState(recipe.value.slug);
 
+const isSimplifiedEditor = computed(() => true);
+
 const hasFoodOrUnit = computed(() => {
   if (!recipe.value) {
     return false;
@@ -158,12 +172,30 @@ const hasFoodOrUnit = computed(() => {
   return false;
 });
 
+// Default to false (notes only) - will be set based on whether parsed ingredients exist
+const showParsedFieldsModel = ref(false);
+const hasInitialized = ref(false);
+
 const parserToolTip = computed(() => {
   if (hasFoodOrUnit.value) {
     return i18n.t("recipe.recipes-with-units-or-foods-defined-cannot-be-parsed");
   }
   return i18n.t("recipe.parse-ingredients");
 });
+
+// Initialize on first load: if there are parsed ingredients, show them
+watch(hasFoodOrUnit, (newVal) => {
+  if (!hasInitialized.value) {
+    // First time: set initial state based on whether parsed ingredients exist
+    showParsedFieldsModel.value = newVal;
+    hasInitialized.value = true;
+  } else {
+    // After initialization: sync with parsed ingredients state
+    // When ingredients get parsed, automatically show the parsed fields
+    // When parsed ingredients are removed, hide the parsed fields
+    showParsedFieldsModel.value = newVal;
+  }
+}, { immediate: true });
 
 function showBulkAdd() {
   domBulkAddDialog.value?.open();

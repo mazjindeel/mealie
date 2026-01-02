@@ -17,6 +17,7 @@
       class="d-flex flex-wrap my-1"
     >
       <v-col
+        v-if="showParsedFields"
         sm="12"
         md="2"
         cols="12"
@@ -44,7 +45,7 @@
         </v-number-input>
       </v-col>
       <v-col
-        v-if="!state.isRecipe"
+        v-if="!state.isRecipe && showParsedFields"
         sm="12"
         md="3"
         cols="12"
@@ -102,7 +103,7 @@
 
       <!-- Foods Input -->
       <v-col
-        v-if="!state.isRecipe"
+        v-if="!state.isRecipe && showParsedFields"
         m="12"
         md="3"
         cols="12"
@@ -190,7 +191,7 @@
       </v-col>
       <v-col
         sm="12"
-        md=""
+        :md="showParsedFields ? '' : '12'"
         cols="12"
       >
         <div class="d-flex">
@@ -201,6 +202,7 @@
             variant="solo"
             :placeholder="$t('recipe.notes')"
             class="mb-auto"
+            :class="{ 'flex-grow-1': !showParsedFields }"
             @click="$emit('clickIngredientField', 'note')"
           />
           <BaseButtonGroup
@@ -276,6 +278,10 @@ const props = defineProps({
   deleteDisabled: {
     type: Boolean,
     default: false,
+  },
+  showParsedFields: {
+    type: Boolean,
+    default: true,
   },
 });
 

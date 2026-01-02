@@ -40,8 +40,8 @@
           <div>
             <RecipePageEditorToolbar v-if="isEditForm" v-model="recipe" />
           </div>
-          <div>
-            <RecipePageIngredientEditor v-if="isEditForm" v-model="recipe" />
+          <div v-if="isEditForm">
+            <RecipePageIngredientEditor v-model="recipe" />
           </div>
           <div>
             <RecipePageScale v-model="scale" :recipe="recipe" />
@@ -64,7 +64,12 @@
               the right column is always rendered, but it's layout width is determined by where the left column is
               rendered.
             -->
-            <v-col cols="12" sm="12" :md="8 + (isCookMode ? 1 : 0) * 4" :lg="8 + (isCookMode ? 1 : 0) * 4">
+            <v-col
+              cols="12"
+              sm="12"
+              :md="(isSimplifiedEditor && !hasParsedIngredients) ? 12 : (8 + (isCookMode ? 1 : 0) * 4)"
+              :lg="(isSimplifiedEditor && !hasParsedIngredients) ? 12 : (8 + (isCookMode ? 1 : 0) * 4)"
+            >
               <RecipePageInstructions
                 v-model="recipe.recipeInstructions"
                 v-model:assets="recipe.assets"
@@ -80,7 +85,11 @@
               <div v-if="!$vuetify.display.mdAndUp">
                 <RecipePageOrganizers v-model="recipe" />
               </div>
-              <RecipeNotes v-model="recipe.notes" :edit="isEditForm" />
+              <RecipeNotes
+                v-model="recipe.notes"
+                :edit="isEditForm"
+                :full-width="isSimplifiedEditor && !hasParsedIngredients"
+              />
             </v-col>
           </v-row>
           <RecipePageFooter v-model="recipe" />
@@ -217,6 +226,15 @@ const api = useUserApi();
 const { setMode, isEditForm, isEditJSON, isCookMode, isEditMode, isParsing, toggleCookMode, toggleIsParsing }
   = usePageState(recipe.value.slug);
 const { deactivateNavigationWarning } = useNavigationWarning();
+
+const isSimplifiedEditor = computed(() => true);
+
+const hasParsedIngredients = computed(() => {
+  if (!recipe.value?.recipeIngredient) {
+    return false;
+  }
+  return recipe.value.recipeIngredient.some((ingredient) => ingredient.food || ingredient.unit);
+});
 const notLinkedIngredients = computed(() => {
   return recipe.value.recipeIngredient.filter((ingredient) => {
     return !recipe.value.recipeInstructions.some(step =>

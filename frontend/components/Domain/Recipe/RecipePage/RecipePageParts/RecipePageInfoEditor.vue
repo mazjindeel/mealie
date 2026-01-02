@@ -1,6 +1,7 @@
 <template>
   <div>
     <v-text-field
+      v-if="!isSimplifiedEditor"
       v-model="recipe.name"
       class="my-3"
       :label="$t('recipe.recipe-name')"
@@ -8,7 +9,7 @@
       density="compact"
       variant="underlined"
     />
-    <v-container class="ma-0 pa-0">
+    <v-container v-if="!isSimplifiedEditor" class="ma-0 pa-0">
       <v-row>
         <v-col cols="3">
           <v-number-input
@@ -46,6 +47,7 @@
     </v-container>
 
     <div
+      v-if="!isSimplifiedEditor"
       class="d-flex flex-wrap"
       style="gap: 1rem"
     >
@@ -69,6 +71,7 @@
       />
     </div>
     <v-textarea
+      v-if="!isSimplifiedEditor"
       v-model="recipe.description"
       auto-grow
       min-height="100"
@@ -85,4 +88,6 @@ import type { NoUndefinedField } from "~/lib/api/types/non-generated";
 import type { Recipe } from "~/lib/api/types/recipe";
 
 const recipe = defineModel<NoUndefinedField<Recipe>>({ required: true });
+
+const isSimplifiedEditor = computed(() => true);
 </script>

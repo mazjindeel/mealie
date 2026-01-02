@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="model.length > 0 || edit"
-    class="mt-8"
+    :class="['mt-8', { 'full-width-notes': fullWidth }]"
   >
     <h2 class="my-4 text-h5 font-weight-medium opacity-80">
       {{ $t("recipe.note") }}
@@ -71,6 +71,10 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  fullWidth: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 function addNote() {
@@ -83,3 +87,18 @@ function removeByIndex(index: number) {
   model.value = newNotes;
 }
 </script>
+
+<style scoped>
+.full-width-notes {
+  width: 100%;
+}
+
+.full-width-notes :deep(.v-card) {
+  width: 100%;
+}
+
+.full-width-notes :deep(.v-text-field),
+.full-width-notes :deep(.v-textarea) {
+  width: 100%;
+}
+</style>
