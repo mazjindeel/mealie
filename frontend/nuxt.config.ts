@@ -74,7 +74,7 @@ export default defineNuxtConfig({
       AUTH_TOKEN,
       GLOBAL_MIDDLEWARE: process.env.GLOBAL_MIDDLEWARE || undefined,
       SUB_PATH: process.env.SUB_PATH || "",
-      SIMPLIFIED_RECIPE_EDITOR: true,
+      SIMPLIFIED_RECIPE_EDITOR: process.env.SIMPLIFIED_RECIPE_EDITOR === "true",
       // ==============================================
       // Theme Runtime Config
       useDark: Boolean(process.env.THEME_USE_DARK) || false,

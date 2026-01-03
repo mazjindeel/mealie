@@ -89,5 +89,6 @@ import type { Recipe } from "~/lib/api/types/recipe";
 
 const recipe = defineModel<NoUndefinedField<Recipe>>({ required: true });
 
-const isSimplifiedEditor = computed(() => true);
+const runtimeConfig = useRuntimeConfig();
+const isSimplifiedEditor = computed(() => runtimeConfig.public.SIMPLIFIED_RECIPE_EDITOR);
 </script>

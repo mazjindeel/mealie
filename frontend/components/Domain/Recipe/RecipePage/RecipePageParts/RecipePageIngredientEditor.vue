@@ -6,7 +6,6 @@
           {{ $t("recipe.ingredients") }}
         </h2>
         <v-switch
-          v-if="isSimplifiedEditor"
           v-model="showParsedFieldsModel"
           :label="$t('recipe.show-parsed-fields')"
           density="compact"
@@ -14,7 +13,7 @@
           class="ma-0"
         />
       </div>
-      <BannerWarning v-if="!hasFoodOrUnit && !isSimplifiedEditor">
+      <BannerWarning v-if="shouldShowParseWarning">
         {{ $t("recipe.ingredients-not-parsed-description", { parse: $t('recipe.parse') }) }}
       </BannerWarning>
     </div>
@@ -41,7 +40,7 @@
           :key="ingredient.referenceId"
           v-model="recipe.recipeIngredient[index]"
           :is-recipe="ingredientIsRecipe(ingredient)"
-          :show-parsed-fields="isSimplifiedEditor ? showParsedFieldsModel : true"
+          :show-parsed-fields="showParsedFieldsModel"
           enable-drag-handle
           enable-context-menu
           class="list-group-item"
@@ -59,7 +58,7 @@
     />
     <div class="d-flex flex-wrap justify-center justify-sm-end mt-3">
       <v-tooltip
-        v-if="!isSimplifiedEditor || (isSimplifiedEditor && showParsedFieldsModel)"
+        v-if="showParsedFieldsModel"
         location="top"
         color="accent"
       >
@@ -156,7 +155,8 @@ const drag = ref(false);
 const domBulkAddDialog = ref<InstanceType<typeof RecipeDialogBulkAdd> | null>(null);
 const { toggleIsParsing } = usePageState(recipe.value.slug);
 
-const isSimplifiedEditor = computed(() => true);
+const runtimeConfig = useRuntimeConfig();
+const isSimplifiedEditor = computed(() => runtimeConfig.public.SIMPLIFIED_RECIPE_EDITOR);
 
 const hasFoodOrUnit = computed(() => {
   if (!recipe.value) {
@@ -181,6 +181,10 @@ const parserToolTip = computed(() => {
     return i18n.t("recipe.recipes-with-units-or-foods-defined-cannot-be-parsed");
   }
   return i18n.t("recipe.parse-ingredients");
+});
+
+const shouldShowParseWarning = computed(() => {
+  return !hasFoodOrUnit.value && showParsedFieldsModel.value;
 });
 
 // Initialize on first load: if there are parsed ingredients, show them
